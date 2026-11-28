@@ -215,6 +215,8 @@ docker compose exec app rsync -az --delete --exclude /wp-config.php --exclude /w
    exit
    ```
 
+   If `wp config get DB_HOST` shows a port or a socket after a colon, like `db.example.com:3307` or `localhost:/tmp/mysql.sock`, replace `-h "$(wp config get DB_HOST)"` with `-h db.example.com -P 3307` or `-h localhost -S /tmp/mysql.sock`.
+
 ## Update the tool
 
 In the `wp-updater-free` folder:
