@@ -52,6 +52,8 @@ cd wp-updater-free
 docker compose up -d
 ```
 
+La primera vez tarda unos minutos: Docker descarga lo que necesita la herramienta y la arma. Después arranca en segundos.
+
 Abre <http://localhost:8787>.
 
 La herramienta vuelve a arrancar sola cada vez que arranca Docker. Para detenerla, corre `docker compose down` en la misma carpeta: tu configuración, la clave y las copias se mantienen.
@@ -65,6 +67,8 @@ La demo es un servidor de mentira con tres sitios WordPress desactualizados. Pru
    ```sh
    docker compose --profile demo up -d
    ```
+
+   La primera vez tarda unos minutos más: descarga WordPress y arma el servidor de mentira.
 
 2. En la página, abre **Settings** → **Add server** y completa:
    - Name: `Demo`
