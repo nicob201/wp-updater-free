@@ -232,7 +232,7 @@ wp language core update
 wp language plugin update --all
 wp language theme update --all
 wp cache flush || true
-wp litespeed-purge all || true
+wp litespeed-purge all 2>/dev/null || true   # only sites with LiteSpeed Cache have it
 EOF
 
   CODE=$(curl -sL --max-time 60 -o /dev/null -w '%{http_code}' "$URL") || true
