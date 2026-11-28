@@ -143,9 +143,16 @@ DUMP=\$(command -v mysqldump || command -v mariadb-dump)
 DB_NAME="\$(wp config get DB_NAME)"
 DB_USER="\$(wp config get DB_USER)"
 DB_HOST="\$(wp config get DB_HOST)"
+# WordPress accepts a port or a socket after the host (db.example.com:3307, localhost:/path/mysqld.sock);
+# mysqldump takes them as their own options
+case "\$DB_HOST" in
+  *:/*) HOST=(-h "\${DB_HOST%%:*}" --socket="\${DB_HOST#*:}") ;;
+  *:*) HOST=(-h "\${DB_HOST%%:*}" --port="\${DB_HOST#*:}") ;;
+  *) HOST=(-h "\$DB_HOST") ;;
+esac
 export MYSQL_PWD="\$(wp config get DB_PASSWORD)"
 "\$DUMP" --single-transaction --no-tablespaces --default-character-set=utf8mb4 \
-  -h "\$DB_HOST" -u "\$DB_USER" "\$DB_NAME" | gzip
+  "\${HOST[@]}" -u "\$DB_USER" "\$DB_NAME" | gzip
 EOF
 }
 dumped() { gzip -dc "$1" | tail -1 | grep -q "Dump completed"; }

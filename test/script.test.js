@@ -40,9 +40,10 @@ const LOCAL_BIN = {
     + '      echo \'{"name":"contact-form-7","status":"inactive","update":"unavailable","version":"5.9","update_version":"6.2.3","requires":"7.1","requires_php":"8.3"}]\' ;; esac ;;\n'
     + '  "plugin list --update=available"*) echo \'[{"name":"akismet","status":"active","update":"available","version":"5.3","update_version":"5.5"}]\' ;;\n'
     + '  "db size --size_format=b") echo 5000 ;;\n'
+    + '  "config get DB_HOST") echo "${FAKE_DB_HOST:-localhost}" ;;\n'
     + '  "config get "*) echo x ;;\n'
     + 'esac\n',
-  mysqldump: '#!/bin/bash\necho "-- dump"\n[ -n "$FAKE_DUMP_BAD" ] || echo "-- Dump completed on 2026-10-21"\n',
+  mysqldump: '#!/bin/bash\necho "$*" > "$WP_LOG.dump"\necho "-- dump"\n[ -n "$FAKE_DUMP_BAD" ] || echo "-- Dump completed on 2026-10-21"\n',
   curl: '#!/bin/bash\necho "${FAKE_HTTP:-200}"\n',
 };
 
@@ -105,6 +106,16 @@ test('--apply never updates a site whose database backup is incomplete', () => {
   assert.doesNotMatch(r.stdout, /updating/);
   assert.doesNotMatch(r.wpLog(), /update --all|core update/);
   assert.ok(!fs.existsSync(path.join(r.backup, 'database.sql.gz')));
+});
+
+// WordPress accepts a port or a socket after the host; mysqldump takes them as their own options
+test('the database backup reads a port or a socket in DB_HOST', () => {
+  for (const [host, args] of [['localhost', '-h localhost -u'], ['db.example.com:3307', '-h db.example.com --port=3307 -u'],
+                              ['localhost:/run/mysqld/mysqld.sock', '-h localhost --socket=/run/mysqld/mysqld.sock -u']]) {
+    const r = runLocal(['--apply', 'SITE'], { FAKE_DB_HOST: host });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(fs.readFileSync(path.join(r.dir, 'wp.log.dump'), 'utf8').includes(args), host);
+  }
 });
 
 test('--sizes measures the files without plugin backups, plus the database', () => {
